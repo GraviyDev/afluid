@@ -1,0 +1,11 @@
+[package]
+name = "flow_ascii_ratatui"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "ASCII fluid simulation inspired by Yusuke Endoh's IOCCC 2012 entry"
+license = "MIT"
+
+[dependencies]
+ratatui = "0.30.2"
+crossterm = "0.29"
