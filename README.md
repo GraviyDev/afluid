@@ -49,7 +49,29 @@ installs `afluid` to `~/.local/bin` (`%LOCALAPPDATA%\Programs\afluid` on
 Windows). Set `VERSION=v0.1.0` to install a specific release, or `INSTALL_DIR=...`
 to change the install location.
 
-### Uninstall
+### npm
+
+Install globally from npm:
+
+```bash
+npm install -g afluid
+```
+
+Or directly from GitHub if the npm package is not published yet:
+
+```bash
+npm install -g github:GraviyDev/afluid
+```
+
+The npm package installs a small Node.js launcher and downloads the matching
+binary for your OS and CPU architecture from GitHub Releases during `postinstall`
+(or on first run if install scripts are disabled). Uninstall with:
+
+```bash
+npm uninstall -g afluid
+```
+
+### Uninstall (curl / PowerShell installer)
 
 Linux / macOS:
 

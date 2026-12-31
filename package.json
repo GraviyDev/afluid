@@ -1,0 +1,43 @@
+{
+  "name": "afluid",
+  "version": "0.1.0",
+  "description": "ASCII fluid simulation in the terminal, inspired by Yusuke Endoh's IOCCC 2012 entry",
+  "license": "MIT",
+  "author": "GraviyDev",
+  "homepage": "https://github.com/GraviyDev/afluid#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GraviyDev/afluid.git"
+  },
+  "bugs": {
+    "url": "https://github.com/GraviyDev/afluid/issues"
+  },
+  "bin": {
+    "afluid": "bin/afluid.js"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "README.md",
+    "README.ru.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/install.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ascii",
+    "ascii-art",
+    "fluid",
+    "fluid-simulation",
+    "physics",
+    "simulation",
+    "sph",
+    "terminal",
+    "tui",
+    "ratatui"
+  ]
+}

@@ -51,7 +51,29 @@ irm https://raw.githubusercontent.com/GraviyDev/afluid/main/install.ps1 | iex
 конкретный релиз, задайте `VERSION=v0.1.0`, а чтобы изменить каталог установки —
 `INSTALL_DIR=...`.
 
-### Удаление
+### npm
+
+Установка глобально из npm:
+
+```bash
+npm install -g afluid
+```
+
+Или напрямую из GitHub, если пакет ещё не опубликован в npm:
+
+```bash
+npm install -g github:GraviyDev/afluid
+```
+
+npm-пакет ставит небольшой Node.js-лаунчер и скачивает подходящий бинарник для
+вашей ОС и архитектуры из GitHub Releases во время `postinstall` (или при первом
+запуске, если установочные скрипты отключены). Удаление:
+
+```bash
+npm uninstall -g afluid
+```
+
+### Удаление (установщик curl / PowerShell)
 
 Linux / macOS:
 
