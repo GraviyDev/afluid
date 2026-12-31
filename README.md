@@ -29,6 +29,23 @@ file as an initial particle arrangement and animates the result in a Ratatui TUI
 
 ## Installation
 
+### Prebuilt binaries
+
+Download the archive for your OS and CPU architecture from the
+[Releases](https://github.com/GraviyDev/afluid/releases) page:
+
+| OS | Intel / x86_64 | Apple Silicon / ARM64 |
+|---|---|---|
+| Linux | `afluid-<version>-linux-x86_64.tar.gz` | `afluid-<version>-linux-aarch64.tar.gz` |
+| macOS | `afluid-<version>-macos-x86_64.tar.gz` | `afluid-<version>-macos-aarch64.tar.gz` |
+| Windows | `afluid-<version>-windows-x86_64.zip` | `afluid-<version>-windows-aarch64.zip` |
+
+Unpack the archive, put the `afluid` binary (`afluid.exe` on Windows) somewhere in
+your `PATH`, and run it. `SHA256SUMS.txt` contains checksums for all release
+assets.
+
+### Build from source
+
 Build and install the `afluid` binary from the repository root:
 
 ```bash

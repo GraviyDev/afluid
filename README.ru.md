@@ -31,6 +31,23 @@
 
 ## Установка
 
+### Готовые сборки
+
+Скачайте архив для своей ОС и архитектуры процессора со страницы
+[Releases](https://github.com/GraviyDev/afluid/releases):
+
+| ОС | Intel / x86_64 | Apple Silicon / ARM64 |
+|---|---|---|
+| Linux | `afluid-<version>-linux-x86_64.tar.gz` | `afluid-<version>-linux-aarch64.tar.gz` |
+| macOS | `afluid-<version>-macos-x86_64.tar.gz` | `afluid-<version>-macos-aarch64.tar.gz` |
+| Windows | `afluid-<version>-windows-x86_64.zip` | `afluid-<version>-windows-aarch64.zip` |
+
+Распакуйте архив, положите бинарник `afluid` (`afluid.exe` в Windows) в каталог из
+`PATH` и запустите его. В `SHA256SUMS.txt` лежат контрольные суммы всех файлов
+релиза.
+
+### Сборка из исходников
+
 Соберите и установите бинарник `afluid` из корня репозитория:
 
 ```bash
