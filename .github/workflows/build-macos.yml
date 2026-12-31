@@ -39,18 +39,18 @@ jobs:
 
       - name: Verify binary format
         run: |
-          file target/aarch64-apple-darwin/release/flow_ascii_ratatui | tee binary-info.txt
+          file target/aarch64-apple-darwin/release/afluid | tee binary-info.txt
           grep -q 'Mach-O 64-bit arm64' binary-info.txt
 
       - name: Package binary
         run: |
           mkdir -p dist
-          tar -czf dist/flow_ascii_ratatui-aarch64-apple-darwin.tar.gz \
-            -C target/aarch64-apple-darwin/release flow_ascii_ratatui
+          tar -czf dist/afluid-aarch64-apple-darwin.tar.gz \
+            -C target/aarch64-apple-darwin/release afluid
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: flow_ascii_ratatui-aarch64-apple-darwin
-          path: dist/flow_ascii_ratatui-aarch64-apple-darwin.tar.gz
+          name: afluid-aarch64-apple-darwin
+          path: dist/afluid-aarch64-apple-darwin.tar.gz
           if-no-files-found: error

@@ -1,10 +1,13 @@
 [package]
-name = "flow_ascii_ratatui"
+name = "afluid"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.88"
 description = "ASCII fluid simulation inspired by Yusuke Endoh's IOCCC 2012 entry"
+repository = "https://github.com/GraviyDev/afluid"
 license = "MIT"
+keywords = ["ascii", "fluid", "simulation", "sph", "tui"]
+categories = ["command-line-utilities", "simulation"]
 
 [dependencies]
 ratatui = "0.30.2"

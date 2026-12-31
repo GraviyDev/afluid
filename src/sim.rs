@@ -16,15 +16,6 @@ impl Vec2 {
         (self.x * self.x + self.y * self.y).sqrt()
     }
 
-    fn normalized(self) -> Self {
-        let length = self.length();
-        if length > 1.0e-9 {
-            self * (1.0 / length)
-        } else {
-            Self::default()
-        }
-    }
-
     fn clamp_length(self, max_length: f64) -> Self {
         let length = self.length();
         if length > max_length && length > 1.0e-9 {
@@ -83,7 +74,6 @@ struct Particle {
 #[derive(Clone, Copy, Debug)]
 pub struct RenderCell {
     pub symbol: char,
-    pub intensity: u16,
     pub wall: bool,
 }
 
@@ -106,7 +96,6 @@ pub struct Simulation {
     width: u16,
     height: u16,
     kernel_radius: f64,
-    render_radius: f64,
 }
 
 impl Simulation {
@@ -154,8 +143,7 @@ impl Simulation {
             particles,
             width,
             height,
-            kernel_radius: 4.0 * scale,
-            render_radius: 0.40,
+            kernel_radius: 2.0 * scale,
         }
     }
 
@@ -209,7 +197,6 @@ impl Simulation {
 
         let average_scale = ((sx * sy).abs()).sqrt();
         self.kernel_radius *= average_scale;
-        self.render_radius *= average_scale;
         self.width = new_width;
         self.height = new_height;
     }
@@ -217,7 +204,10 @@ impl Simulation {
     /// Advance one simulation frame.
     ///
     /// The kernel is the same compact-support shape used in the original:
-    /// w = distance / 2 - 1, with interactions inside distance < 4.
+    /// w = distance / support_radius - 1, with interactions only while
+    /// w <= 0 (distance <= support_radius). The original reaches the same
+    /// support because `x = 1 - w` is truncated to an integer before testing
+    /// `0 < x`, so only w <= 0 passes.
     /// Hash-grid bins avoid comparing every particle with every other particle.
     pub fn step(&mut self, gravity: f64, pressure: f64, viscosity: f64) {
         let particle_count = self.particles.len();
@@ -248,11 +238,10 @@ impl Simulation {
                 for bx in (center.0 - 1)..=(center.0 + 1) {
                     if let Some(neighbors) = bins.get(&(bx, by)) {
                         for &other_index in neighbors {
-                            let distance = (particle.position
-                                - self.particles[other_index].position)
-                                .length();
-                            let weight = distance / (self.kernel_radius * 0.5) - 1.0;
-                            if weight < 1.0 {
+                            let distance =
+                                (particle.position - self.particles[other_index].position).length();
+                            let weight = distance / self.kernel_radius - 1.0;
+                            if weight <= 0.0 {
                                 density += weight * weight;
                             }
                         }
@@ -284,19 +273,18 @@ impl Simulation {
                             let other = &self.particles[other_index];
                             let delta = particle.position - other.position;
                             let distance = delta.length();
-                            let weight = distance / (self.kernel_radius * 0.5) - 1.0;
-                            if weight < 1.0 {
-                                // The pressure sign changes with the kernel's
-                                // inner/outer region: close particles resist
-                                // overlap while the outer region keeps the
-                                // fluid cohesive, as in the IOCCC program.
+                            let weight = distance / self.kernel_radius - 1.0;
+                            if weight <= 0.0 {
+                                // Inside the compact kernel support, pressure
+                                // resists overlap and keeps the fluid cohesive,
+                                // as in the IOCCC program.
                                 let pressure_term =
                                     (3.0 - own_density - densities[other_index]) * pressure;
                                 let pressure_force = delta * pressure_term;
                                 let viscosity_force =
                                     (particle.velocity - other.velocity) * viscosity;
-                                force += (pressure_force + viscosity_force)
-                                    * (weight / own_density);
+                                force +=
+                                    (pressure_force + viscosity_force) * (weight / own_density);
                             }
                         }
                     }
@@ -330,61 +318,49 @@ impl Simulation {
         }
     }
 
-    /// Convert particles into a 2x2 sub-cell bitmap, then map each bitmap to a
-    /// block glyph. This gives the liquid a smoother contour than one char per
-    /// particle while keeping everything in the terminal.
+    /// Convert particles into the original Marching-squares-like ASCII
+    /// contour. Each particle marks the four surrounding cells with the
+    /// corner bits used by Endoh's IOCCC entry, and every cell is rendered
+    /// with the same 16-character ASCII glyph table.
     pub fn render_grid(&self, width: u16, height: u16) -> Vec<Vec<RenderCell>> {
         let width = width as usize;
         let height = height as usize;
         let cell_count = width.saturating_mul(height);
         let mut masks = vec![0_u8; cell_count];
-        let mut intensity = vec![0_u16; cell_count];
-        let mut walls = vec![false; cell_count];
+        let mut wall_cells = vec![false; cell_count];
 
         for particle in &self.particles {
-            if particle.wall {
-                let x = particle.position.x.floor() as isize;
-                let y = particle.position.y.floor() as isize;
-                if x >= 0 && y >= 0 && (x as usize) < width && (y as usize) < height {
-                    walls[y as usize * width + x as usize] = true;
-                }
+            let x = particle.position.x.floor() as isize;
+            let y = particle.position.y.floor() as isize;
+            if x < 0 || y < 0 || x >= width as isize || y >= height as isize {
                 continue;
             }
 
-            let radius = self.render_radius;
-            let min_x = ((particle.position.x - radius) * 2.0).floor() as isize;
-            let max_x = ((particle.position.x + radius) * 2.0).ceil() as isize;
-            let min_y = ((particle.position.y - radius) * 2.0).floor() as isize;
-            let max_y = ((particle.position.y + radius) * 2.0).ceil() as isize;
-
-            for sub_y in min_y..=max_y {
-                for sub_x in min_x..=max_x {
-                    if sub_x < 0 || sub_y < 0 {
-                        continue;
-                    }
-                    let sample_x = sub_x as f64 * 0.5 + 0.25;
-                    let sample_y = sub_y as f64 * 0.5 + 0.25;
-                    let dx = sample_x - particle.position.x;
-                    let dy = sample_y - particle.position.y;
-                    if dx * dx + dy * dy > radius * radius {
-                        continue;
-                    }
-
-                    let cell_x = sub_x as usize / 2;
-                    let cell_y = sub_y as usize / 2;
-                    if cell_x >= width || cell_y >= height {
-                        continue;
-                    }
-                    let quadrant = ((sub_y as usize % 2) * 2) + (sub_x as usize % 2);
-                    let cell_index = cell_y * width + cell_x;
-                    masks[cell_index] |= 1 << quadrant;
-                    intensity[cell_index] = intensity[cell_index].saturating_add(1);
-                }
+            let x = x as usize;
+            let y = y as usize;
+            if particle.wall {
+                // Walls are drawn directly as '#' in their own cell. Splatting
+                // them into the marching-squares mask would create extra
+                // punctuation glyphs around every wall edge.
+                wall_cells[y * width + x] = true;
+                continue;
             }
+
+            let mut splat = |cx: usize, cy: usize, bit: u8| {
+                if cx < width && cy < height {
+                    let index = cy * width + cx;
+                    masks[index] |= bit;
+                }
+            };
+
+            splat(x, y, 8);
+            splat(x + 1, y, 4);
+            splat(x, y + 1, 2);
+            splat(x + 1, y + 1, 1);
         }
 
-        const BLOCKS: [char; 16] = [
-            ' ', '▘', '▝', '▀', '▖', '▌', '▞', '▛', '▗', '▚', '▐', '▜', '▄', '▙', '▟', '█',
+        const GLYPHS: [char; 16] = [
+            ' ', '\'', '`', '-', '.', '|', '/', '/', ',', '\\', '|', '\\', '_', '\\', '/', '#',
         ];
 
         let mut rows = Vec::with_capacity(height);
@@ -392,20 +368,13 @@ impl Simulation {
             let mut row = Vec::with_capacity(width);
             for x in 0..width {
                 let index = y * width + x;
-                if walls[index] {
-                    row.push(RenderCell {
-                        symbol: '#',
-                        intensity: u16::MAX,
-                        wall: true,
-                    });
+                let wall = wall_cells[index];
+                let symbol = if wall {
+                    '#'
                 } else {
-                    let mask = masks[index] as usize;
-                    row.push(RenderCell {
-                        symbol: BLOCKS[mask],
-                        intensity: intensity[index],
-                        wall: false,
-                    });
-                }
+                    GLYPHS[masks[index] as usize]
+                };
+                row.push(RenderCell { symbol, wall });
             }
             rows.push(row);
         }
