@@ -57,10 +57,10 @@ Install globally from npm:
 npm install -g afluid
 ```
 
-Or directly from GitHub if the npm package is not published yet:
+Or directly from the GitHub repository if the npm package is not published yet:
 
 ```bash
-npm install -g github:GraviyDev/afluid
+npm install -g https://github.com/GraviyDev/afluid/archive/refs/heads/main.tar.gz
 ```
 
 The npm package installs a small Node.js launcher and downloads the matching

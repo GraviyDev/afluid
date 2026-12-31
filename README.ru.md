@@ -59,10 +59,10 @@ irm https://raw.githubusercontent.com/GraviyDev/afluid/main/install.ps1 | iex
 npm install -g afluid
 ```
 
-Или напрямую из GitHub, если пакет ещё не опубликован в npm:
+Или напрямую из GitHub-репозитория, если пакет ещё не опубликован в npm:
 
 ```bash
-npm install -g github:GraviyDev/afluid
+npm install -g https://github.com/GraviyDev/afluid/archive/refs/heads/main.tar.gz
 ```
 
 npm-пакет ставит небольшой Node.js-лаунчер и скачивает подходящий бинарник для
