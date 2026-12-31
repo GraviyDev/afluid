@@ -51,6 +51,24 @@ irm https://raw.githubusercontent.com/GraviyDev/afluid/main/install.ps1 | iex
 конкретный релиз, задайте `VERSION=v0.1.0`, а чтобы изменить каталог установки —
 `INSTALL_DIR=...`.
 
+### Удаление
+
+Linux / macOS:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/GraviyDev/afluid/main/install.sh | bash -s -- --uninstall
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:UNINSTALL = '1'; irm https://raw.githubusercontent.com/GraviyDev/afluid/main/install.ps1 | iex
+```
+
+Удаляются установленный бинарник и (в Windows) запись из пользовательского
+`PATH`. Если программа ставилась в нестандартный каталог, при удалении нужно
+передать тот же `INSTALL_DIR=...`.
+
 ### Ручное скачивание
 
 Скачайте архив для своей ОС и архитектуры процессора со страницы

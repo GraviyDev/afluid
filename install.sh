@@ -17,6 +17,29 @@ need() {
     command -v "$1" >/dev/null 2>&1 || die "required command not found: $1"
 }
 
+install_dir="${INSTALL_DIR:-$HOME/.local/bin}"
+uninstall=0
+case "${1:-}" in
+    --uninstall | -u | uninstall) uninstall=1 ;;
+esac
+case "${UNINSTALL:-}" in
+    1 | true | TRUE | yes | YES) uninstall=1 ;;
+esac
+
+if [ "$uninstall" -eq 1 ]; then
+    binary="${install_dir}/${BIN_NAME}"
+    if [ -e "$binary" ]; then
+        rm -f "$binary"
+        say "Removed ${binary}"
+    else
+        say "${BIN_NAME} is not installed at ${binary}"
+    fi
+    if [ -d "$install_dir" ]; then
+        rmdir "$install_dir" 2>/dev/null || true
+    fi
+    exit 0
+fi
+
 need curl
 need tar
 
@@ -50,7 +73,6 @@ fi
 
 asset="${BIN_NAME}-${tag}-${platform}.tar.gz"
 base_url="https://github.com/${REPO}/releases/download/${tag}"
-install_dir="${INSTALL_DIR:-$HOME/.local/bin}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 

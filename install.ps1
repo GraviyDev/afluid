@@ -1,11 +1,62 @@
+param(
+    [switch]$Uninstall
+)
+
 $ErrorActionPreference = 'Stop'
 
 $Repo = 'GraviyDev/afluid'
 $BinName = 'afluid'
 
 function Fail([string]$Message) {
-    Write-Error $Message
-    exit 1
+    throw $Message
+}
+
+function Get-InstallDir {
+    if ($env:INSTALL_DIR) {
+        return $env:INSTALL_DIR
+    }
+    return (Join-Path $env:LOCALAPPDATA 'Programs\afluid')
+}
+
+function Invoke-Uninstall {
+    $installDir = Get-InstallDir
+    $dest = Join-Path $installDir "$BinName.exe"
+
+    if (Test-Path -LiteralPath $dest) {
+        Remove-Item -LiteralPath $dest -Force
+        Write-Host "Removed $dest"
+    }
+    else {
+        Write-Host "$BinName is not installed at $dest"
+    }
+
+    if ((Test-Path -LiteralPath $installDir) -and -not (Get-ChildItem -LiteralPath $installDir -Force)) {
+        Remove-Item -LiteralPath $installDir -Force
+    }
+
+    $needle = $installDir.TrimEnd('\')
+    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    if (-not [string]::IsNullOrWhiteSpace($userPath)) {
+        $newPath = (($userPath -split ';' | Where-Object { $_ -and ($_.TrimEnd('\') -ne $needle) }) -join ';')
+        if ($newPath -ne $userPath) {
+            [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+            Write-Host "Removed $installDir from your user PATH. Restart your terminal to apply the change."
+        }
+    }
+
+    if ($env:Path) {
+        $env:Path = (($env:Path -split ';' | Where-Object { $_ -and ($_.TrimEnd('\') -ne $needle) }) -join ';')
+    }
+}
+
+if ($Uninstall -or ($env:UNINSTALL -match '^(1|true|yes)$')) {
+    try {
+        Invoke-Uninstall
+    }
+    finally {
+        Remove-Item Env:UNINSTALL -ErrorAction SilentlyContinue
+    }
+    return
 }
 
 $rawArch = "$env:PROCESSOR_ARCHITECTURE"
@@ -40,12 +91,7 @@ if ([string]::IsNullOrWhiteSpace($tag)) {
 
 $asset = "$BinName-$tag-windows-$arch.zip"
 $baseUrl = "https://github.com/$Repo/releases/download/$tag"
-$installDir = if ($env:INSTALL_DIR) {
-    $env:INSTALL_DIR
-}
-else {
-    Join-Path $env:LOCALAPPDATA 'Programs\afluid'
-}
+$installDir = Get-InstallDir
 
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("afluid-install-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null

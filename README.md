@@ -49,6 +49,24 @@ installs `afluid` to `~/.local/bin` (`%LOCALAPPDATA%\Programs\afluid` on
 Windows). Set `VERSION=v0.1.0` to install a specific release, or `INSTALL_DIR=...`
 to change the install location.
 
+### Uninstall
+
+Linux / macOS:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/GraviyDev/afluid/main/install.sh | bash -s -- --uninstall
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:UNINSTALL = '1'; irm https://raw.githubusercontent.com/GraviyDev/afluid/main/install.ps1 | iex
+```
+
+The uninstaller removes the installed binary, and on Windows also removes the
+install directory from the user `PATH`. If you installed to a custom directory,
+pass the same `INSTALL_DIR=...` when uninstalling.
+
 ### Manual download
 
 Download the archive for your OS and CPU architecture from the
