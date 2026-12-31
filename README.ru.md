@@ -31,7 +31,27 @@
 
 ## Установка
 
-### Готовые сборки
+### Установка одной командой
+
+Linux / macOS:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/GraviyDev/afluid/main/install.sh | bash
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/GraviyDev/afluid/main/install.ps1 | iex
+```
+
+Установщик определяет ОС и архитектуру процессора, скачивает подходящий архив из
+последнего GitHub Release, проверяет его SHA-256 и устанавливает `afluid` в
+`~/.local/bin` (в Windows — в `%LOCALAPPDATA%\Programs\afluid`). Чтобы поставить
+конкретный релиз, задайте `VERSION=v0.1.0`, а чтобы изменить каталог установки —
+`INSTALL_DIR=...`.
+
+### Ручное скачивание
 
 Скачайте архив для своей ОС и архитектуры процессора со страницы
 [Releases](https://github.com/GraviyDev/afluid/releases):

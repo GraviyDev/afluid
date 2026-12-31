@@ -29,7 +29,27 @@ file as an initial particle arrangement and animates the result in a Ratatui TUI
 
 ## Installation
 
-### Prebuilt binaries
+### One-command install
+
+Linux / macOS:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/GraviyDev/afluid/main/install.sh | bash
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/GraviyDev/afluid/main/install.ps1 | iex
+```
+
+The installer detects your OS and CPU architecture, downloads the matching
+archive from the latest GitHub Release, verifies its SHA-256 checksum, and
+installs `afluid` to `~/.local/bin` (`%LOCALAPPDATA%\Programs\afluid` on
+Windows). Set `VERSION=v0.1.0` to install a specific release, or `INSTALL_DIR=...`
+to change the install location.
+
+### Manual download
 
 Download the archive for your OS and CPU architecture from the
 [Releases](https://github.com/GraviyDev/afluid/releases) page:
